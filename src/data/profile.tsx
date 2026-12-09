@@ -134,7 +134,10 @@ export const publications: Publication[] = [
     imageAlt:
       "Overview figure: demonstrations are decomposed into reusable action adapters that a router composes for a new task.",
     topics: ["Robot learning", "VLA"],
-    links: [{ label: "arXiv", href: "https://arxiv.org/abs/2612.05023" }],
+    links: [
+      { label: "arXiv", href: "https://arxiv.org/abs/2612.05023" },
+      { label: "Project", href: "https://yws0322.github.io/reusable-actions/" },
+    ],
   },
   {
     id: "cryodino",
@@ -162,7 +165,11 @@ export const publications: Publication[] = [
     imageAlt:
       "CryoDINO pipeline: 1,658 raw tomograms are cut into over 425,000 3D patches for 3DINO self-supervised pretraining of a 3D ViT-L, which is then adapted for segmentation and particle detection.",
     topics: ["Foundation model", "3D imaging"],
-    links: [{ label: "arXiv", href: "https://arxiv.org/abs/2611.35228" }],
+    links: [
+      { label: "arXiv", href: "https://arxiv.org/abs/2611.35228" },
+      { label: "Project", href: "https://cryodino.github.io/" },
+      { label: "Code", href: "https://github.com/bowang-lab/CryoDINO" },
+    ],
   },
   {
     id: "fastopd",
