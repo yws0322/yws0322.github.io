@@ -1,24 +1,13 @@
-import { BrowserRouter } from "react-router-dom";
+import { CssBaseline, ThemeProvider } from "@mui/material";
+import { BrowserRouter } from "react-router";
 import { Layout } from "./layout";
 import { RouteComponent } from "./route";
-import { ThemeProvider, createTheme } from "@mui/material";
-import "./App.css";
+import { theme } from "./theme";
 
-const theme = createTheme({
-  typography: {
-    fontFamily: `"Source Code Pro", monospace`,
-    button: {
-      textTransform: "none",
-    },
-    allVariants: {
-      color: "#4D4D4D",
-    },
-  },
-});
-
-function App() {
+export default function App() {
   return (
     <ThemeProvider theme={theme}>
+      <CssBaseline />
       <BrowserRouter>
         <Layout>
           <RouteComponent />
@@ -27,5 +16,3 @@ function App() {
     </ThemeProvider>
   );
 }
-
-export default App;

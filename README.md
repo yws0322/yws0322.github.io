@@ -1,46 +1,54 @@
-# Getting Started with Create React App
+# yws0322.github.io
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Personal site of Yeonwoo Seo. React + TypeScript + MUI, built with Vite, deployed to GitHub Pages.
 
-## Available Scripts
+## Updating content
 
-In the project directory, you can run:
+Almost everything you'd want to change is in **`src/data/profile.tsx`**: bio, news, papers,
+research, service, honors, activities and skills. Pages only decide how that content looks.
 
-### `npm start`
+- **New paper:** add an entry to `publications`. Put its figure in `public/papers/` (a WebP about
+  1400px wide works well) and point `image` at it. Mark equal contribution with a trailing `*` on
+  the author name; your own name is highlighted automatically.
+- **News:** add an item at the top of `news`. The home page shows the latest six.
+- **Photo:** replace `public/profile.jpg` (portrait, about 4:5).
+- **Colors and fonts:** `src/theme.ts`.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Running locally
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```sh
+npm install
+npm run dev        # http://localhost:5173, reloads on save
+npm run build      # type-check and build to dist/
+npm run preview    # serve the production build
+```
 
-### `npm test`
+Node 22.12 or newer.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Structure
 
-### `npm run build`
+```
+src/
+  data/profile.tsx   content
+  theme.ts           colors, fonts, type scale
+  components/        building blocks (Section, PageHero, PaperPin, ...)
+  pages/             Main (home), CV, NotFound
+  layout.tsx         header + page + footer
+  route.tsx          routes
+public/              static files: photo, paper figures, icons
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Deploying
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Every push to `main` builds the site and deploys it with GitHub Actions
+(`.github/workflows/ci.yml`). In the repository's **Settings → Pages**, **Source** must be set to
+**GitHub Actions**.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The build also writes `dist/404.html` (a copy of `index.html`) so links such as `/cv` work on
+GitHub Pages.
 
-### `npm run eject`
+## Dependency updates
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Dependabot (`.github/dependabot.yml`) opens one grouped pull request a week. The workflow builds
+it, and if the build passes and the update is a minor or patch version, merges it and redeploys.
+Major version updates are left open for a manual look.

@@ -1,79 +1,54 @@
-import React from 'react';
-import { Box, Typography, List, ListItem, Link, Chip } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import type { Entry } from "../../data/profile";
+import { BulletList } from "../BulletList";
+import { ExternalGlyph, TextLink } from "../TextLink";
 
-interface ExperienceItemProps {
-  organization: string;
-  role: string;
-  period: string;
-  details?: React.ReactNode[];
-  link?: string;
-  tags?: string[];
-}
-
-export function ExperienceItem({
-  organization,
-  role,
-  period,
-  details,
-  link,
-  tags
-}: ExperienceItemProps) {
+/** One row of a CV-style list: dates on the left, details on the right. */
+export function ExperienceItem({ organization, role, period, location, link, details }: Entry) {
   return (
-    <Box mb={3} display="flex">
-      <Box width="140px" fontStyle="italic">
-        <Typography>{period}</Typography>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "168px minmax(0, 1fr)" },
+        columnGap: 4,
+        rowGap: 0.75,
+        py: { xs: 3, md: 3.5 },
+      }}
+    >
+      <Box>
+        <Typography variant="overline" component="p" sx={{ color: "text.secondary" }}>
+          {period}
+        </Typography>
+        {location && (
+          <Typography
+            variant="body2"
+            sx={{ display: { xs: "none", sm: "block" }, color: "text.secondary", fontSize: 13 }}
+          >
+            {location}
+          </Typography>
+        )}
       </Box>
-      <Box flex={1}>
-        <Typography fontWeight="bold">
+      <Box>
+        <Typography variant="h4" component="h3">
           {link ? (
-            <Link
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              sx={{
-                color: 'inherit',
-                textDecoration: 'underline',
-                '&:hover': {
-                  opacity: 0.7
-                }
-              }}
-            >
+            <TextLink href={link}>
               {organization}
-            </Link>
+              <ExternalGlyph />
+            </TextLink>
           ) : (
             organization
           )}
         </Typography>
-        <Typography fontStyle="italic">
+        <Typography variant="body2" component="div" sx={{ color: "text.secondary", mt: 0.5 }}>
           {role}
+          {location && (
+            <Box component="span" sx={{ display: { sm: "none" } }}>
+              {" "}
+              · {location}
+            </Box>
+          )}
         </Typography>
-        {details && (
-          <List sx={{ p: 0, mt: 1 }}>
-            {details.map((detail, index) => (
-              <ListItem key={index} sx={{ display: 'list-item', p: 0 }}>
-                <Typography>{detail}</Typography>
-              </ListItem>
-            ))}
-          </List>
-        )}
-        {tags && tags.length > 0 && (
-          <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {tags.map((tag, index) => (
-              <Chip
-                key={index}
-                label={tag}
-                size="small"
-                sx={{
-                  bgcolor: 'rgba(79, 163, 240, 0.1)',
-                  color: '#4FA3F0',
-                  '&:hover': {
-                    bgcolor: 'rgba(79, 163, 240, 0.2)'
-                  }
-                }}
-              />
-            ))}
-          </Box>
-        )}
+        {details && details.length > 0 && <BulletList items={details} />}
       </Box>
     </Box>
   );

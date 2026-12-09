@@ -1,79 +1,113 @@
-import { Box, Button, Typography } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { Box, Typography } from "@mui/material";
+import {
+  awards,
+  bio,
+  news,
+  profile,
+  publications,
+  research,
+  service,
+} from "../../data/profile";
+import { ExperienceItem } from "../../components/ExperienceItem";
+import { HonorsAccordion } from "../../components/HonorsAccordion";
+import { NewsList } from "../../components/NewsList";
+import { PageHero } from "../../components/PageHero";
+import { PillButton } from "../../components/PillButton";
+import { PaperPin } from "../../components/PaperPin";
+import { Portrait } from "../../components/Portrait";
+import { RuleList } from "../../components/RuleList";
+import { ScholarshipList } from "../../components/ScholarshipList";
+import { Section } from "../../components/Section";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 
 export function MainPage() {
-  const navigate = useNavigate();
+  useDocumentTitle();
+
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      sx={{
-        mt: { xs: "15vh", sm: "15vh", md: "18vh" },
-        px: { xs: 4, sm: 8, md: 12, lg: 20 },
-        alignItems: { xs: 'flex-start', sm: 'center' },
-      }}
-    >
-      <Typography
-        variant="h2"
-        fontWeight="600"
-        sx={{
-          fontSize: { xs: '2.5rem', sm: '3rem', md: '3.75rem' },
-          textAlign: { xs: 'left', sm: 'center' }
-        }}
-      >
-        Hi, I'm
+    <>
+      <PageHero
+        title={profile.name}
+        lead={profile.tagline}
+        actions={
+          <>
+            <PillButton href="/cv" variant="solid">
+              View CV
+            </PillButton>
+            <PillButton href={`mailto:${profile.email}`}>Get in touch</PillButton>
+          </>
+        }
+      />
+
+      <Section id="about" title="About" fitTitle>
         <Box
-          component="span"
-          display={{ xs: 'block', sm: 'inline' }}
           sx={{
-            ml: { sm: 2 }
+            display: "grid",
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "auto minmax(0, 1fr)" },
+            columnGap: { md: 5.5, lg: 6 },
+            rowGap: 3.5,
+            alignItems: "start",
           }}
         >
-          Yeonwoo 👋
+          <Box sx={{ mt: { md: 0.75 } }}>
+            <Portrait />
+          </Box>
+          <Box>
+            {bio.map((paragraph, index) => (
+              <Typography key={index} variant="body1" sx={{ fontSize: { md: 18 }, lineHeight: 1.65, mb: 2.25 }}>
+                {paragraph}
+              </Typography>
+            ))}
+          </Box>
         </Box>
-      </Typography>
-      <Typography
-        variant="h4"
-        mt={3}
-        sx={{
-          fontSize: { xs: '1.8rem', sm: '1.8rem', md: '2.125rem' },
-          textAlign: { xs: 'left', sm: 'center' }
-        }}
+      </Section>
+
+      <Section id="news" title="News" divider>
+        <NewsList items={news} initial={6} />
+      </Section>
+
+      <Section
+        id="papers"
+        title="Papers"
+        layout="stacked"
+        divider
+        intro={
+          <>
+            Preprints and publications, newest first. * denotes equal contribution.
+          </>
+        }
+        action={<PillButton href="/cv#papers">Full list in CV</PillButton>}
       >
-        An AI engineer interested in  
-      </Typography>
-      <Typography
-        variant="h4"
-        sx={{
-          fontSize: { xs: '1.8rem', sm: '1.8rem', md: '2.125rem' },
-          textAlign: { xs: 'left', sm: 'center' }
-        }}
-      >
-        multimodal learning and biomedical AI
-      </Typography>
-      <Button
-        onClick={() => {
-          navigate("/aboutme");
-        }}
-        variant="contained"
-        sx={{
-          borderRadius: 50,
-          fontSize: { xs: 18, sm: 18, md: 24 },
-          padding: {
-            xs: '12px 32px',
-            sm: '12px 32px',
-            md: '16px 40px'
-          },
-          bgcolor: "#4D4D4D",
-          "&:hover": { bgcolor: "grey" },
-          textTransform: 'none',
-          minWidth: { xs: '200px', sm: '200px', md: '240px' },
-          height: { xs: '48px', sm: '48px', md: '60px' },
-          mt: 7
-        }}
-      >
-        explore my blog
-      </Button>
-    </Box>
+        <Box sx={{ columnCount: { xs: 1, md: 2 }, columnGap: { md: "40px" } }}>
+          {publications.map((publication, index) => (
+            <PaperPin
+              key={publication.id}
+              publication={publication}
+              tone={[0, 3].includes(index % 4) ? "accent" : "mist"}
+            />
+          ))}
+        </Box>
+      </Section>
+
+      <Section id="research" title="Research" divider>
+        <RuleList>
+          {research.map((entry) => (
+            <ExperienceItem key={entry.organization} {...entry} />
+          ))}
+        </RuleList>
+      </Section>
+
+      <Section id="service" title="Service" divider intro="Open-source curation and challenge organization.">
+        <RuleList>
+          {service.map((entry) => (
+            <ExperienceItem key={entry.organization} {...entry} />
+          ))}
+        </RuleList>
+      </Section>
+
+      <Section id="honors" title="Honors" tone="dark">
+        <HonorsAccordion awards={awards} />
+        <ScholarshipList tone="dark" />
+      </Section>
+    </>
   );
 }

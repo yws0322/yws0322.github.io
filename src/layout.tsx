@@ -1,74 +1,39 @@
+import type { ReactNode } from "react";
 import { Box } from "@mui/material";
-import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
-import { useLocation } from "react-router-dom";
+import { Header } from "./components/Header";
+import { ScrollManager } from "./components/ScrollManager";
+import { palette } from "./theme";
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-export function Layout({ children }: LayoutProps) {
-  const location = useLocation();
-
+export function Layout({ children }: { children: ReactNode }) {
   return (
-    <>
-      {location.pathname === "/" ? (
-        <Box
-          display={"flex"}
-          flexDirection="column"
-          justifyContent={"center"}
-          sx={{
-            minHeight: "100vh",
-            color: "#fff",
-            background:
-              "linear-gradient(-45deg, #436491, #B7C9D9, #4FA3F0, #22131A)",
-            backgroundRepeat: "no-repeat",
-            backgroundSize: "400% 400%",
-            position: "relative",
-            animation: "backgroundChange 20s ease-in-out infinite",
-            overflow: "hidden",
-          }}
-        >
-          <Box sx={{ zIndex: 2 }}>
-            <Header location={location.pathname} />
-          </Box>
-          <Box
-            width="100%"
-            sx={{
-              marginTop: "70px",
-              zIndex: 1,
-              flex: 1,
-              display: "flex",
-              flexDirection: "column"
-            }}
-          >
-            {children}
-          </Box>
-          <Footer />
-        </Box>
-      ) : (
-        <Box
-          display={"flex"}
-          flexDirection="column"
-          sx={{ minHeight: "100vh" }}
-        >
-          <Box sx={{ zIndex: 2 }}>
-            <Header location={location.pathname} />
-          </Box>
-          <Box
-            width="100%"
-            sx={{
-              marginTop: "70px",
-              zIndex: 1,
-              flex: 1,
-              display: "flex",
-              flexDirection: "column"
-            }}
-          >
-            {children}
-          </Box>
-          <Footer />
-        </Box>
-      )}
-    </>
+    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <ScrollManager />
+      <Box
+        component="a"
+        href="#main"
+        sx={{
+          position: "absolute",
+          left: 16,
+          top: -80,
+          zIndex: 2000,
+          px: 2,
+          py: 1,
+          borderRadius: 999,
+          bgcolor: palette.ink,
+          color: palette.paper,
+          fontSize: 14,
+          textDecoration: "none",
+          "&:focus": { top: 12 },
+        }}
+      >
+        Skip to content
+      </Box>
+      <Header />
+      <Box component="main" id="main" sx={{ flex: 1 }}>
+        {children}
+      </Box>
+      <Footer />
+    </Box>
   );
 }

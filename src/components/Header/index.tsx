@@ -1,141 +1,150 @@
-import React, { useState, useEffect } from "react";
-import { Box, Drawer, IconButton, List, ListItem, ListItemButton, ListItemText, Typography } from "@mui/material";
-import GitHubIcon from "@mui/icons-material/GitHub";
-import EmailIcon from "@mui/icons-material/Email";
-import InstagramIcon from "@mui/icons-material/Instagram";
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import MenuIcon from '@mui/icons-material/Menu';
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Box, ButtonBase, Drawer, Typography, useScrollTrigger } from "@mui/material";
+import { Link as RouterLink, useLocation } from "react-router";
+import { profile } from "../../data/profile";
+import { fonts, palette } from "../../theme";
+import { Container } from "../Container";
+import { pillSx } from "../PillButton";
+import { SocialLinks } from "../SocialLinks";
+import { isExternal, newTab } from "../TextLink";
+import { mergeSx } from "../sx";
 
-interface HeaderProps {
-  location: string;
+const NAV = [
+  { label: "about", to: "/#about" },
+  { label: "papers", to: "/#papers" },
+  { label: "cv", to: "/cv" },
+];
+
+function useIsActive() {
+  const { pathname, hash } = useLocation();
+  return (to: string) => {
+    if (isExternal(to)) return false;
+    const [path, section] = to.split("#");
+    if (pathname !== path) return false;
+    if (!section) return true;
+    return hash === `#${section}` || (section === "about" && hash === "");
+  };
 }
-export function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const location = useLocation();
-  const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const DrawerList = (
-    <Box sx={{ width: 250, pt: 4, pl: 1 }} role="presentation" onClick={() => setIsOpen(false)}>
-      <List>
-        <ListItem disablePadding>
-          <ListItemButton
-            component={Link}
-            to="/aboutme"
-            sx={{
-              color: location.pathname === "/aboutme" ? "#4FA3F0" : "",
-            }}
-          >
-            <Typography sx={{ fontSize: '1.25rem' }}>
-              About Me
-            </Typography>
-          </ListItemButton>
-        </ListItem>
-        <ListItem disablePadding>
-          <ListItemButton
-            component={Link}
-            to="/cv"
-            sx={{
-              color: location.pathname === "/cv" ? "#4FA3F0" : "",
-            }}
-          >
-            <Typography sx={{ fontSize: '1.25rem' }}>
-              CV
-            </Typography>
-          </ListItemButton>
-        </ListItem>
-        <ListItem disablePadding>
-          <ListItemButton
-            component={Link}
-            to="https://boom-zoo-bbe.notion.site/Study-b89e4b92f60448cfa31d442bd22679a4?pvs=74"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Typography sx={{ fontSize: '1.25rem' }}>
-              Study Logs
-            </Typography>
-          </ListItemButton>
-        </ListItem>
-      </List>
+function NavLink({ to, label, big = false }: { to: string; label: string; big?: boolean }) {
+  const isActive = useIsActive();
+  const external = isExternal(to);
+  const active = isActive(to);
+  const sx = {
+    color: palette.ink,
+    textDecoration: active ? "underline" : "none",
+    textUnderlineOffset: big ? "0.12em" : "6px",
+    textDecorationThickness: big ? "0.06em" : "1px",
+    fontFamily: big ? fonts.display : fonts.body,
+    fontSize: big ? "clamp(2.5rem, 12vw, 3.5rem)" : 14,
+    fontWeight: big ? 700 : 500,
+    letterSpacing: big ? "-0.045em" : "-0.005em",
+    lineHeight: big ? 1.05 : 1.5,
+    "&:hover": { textDecoration: "underline" },
+  } as const;
+  const content = (
+    <>
+      {label}
+      {external && <span aria-hidden> ↗</span>}
+    </>
+  );
+  return external ? (
+    <Box component="a" href={to} sx={sx} {...newTab(to)}>
+      {content}
+    </Box>
+  ) : (
+    <Box component={RouterLink} to={to} sx={sx} aria-current={active ? "page" : undefined}>
+      {content}
     </Box>
   );
+}
+
+function Brand() {
   return (
     <Box
-      display="flex"
-      alignItems="center"
+      component={RouterLink}
+      to="/"
       sx={{
-        position: "fixed",
-        height: { xs: "60px", sm: "70px" },
-        width: "100%",
-        backdropFilter: isScrolled ? "blur(10px)" : "none",
-        WebkitBackdropFilter: isScrolled ? "blur(10px)" : "none",
-        maskImage: isScrolled ? "linear-gradient(to bottom, black 50%, transparent 100%)" : "none",
-        WebkitMaskImage: isScrolled ? "linear-gradient(to bottom, black 50%, transparent 100%)" : "none",
-        px: { xs: 1, sm: 3 },
-        zIndex: 1000,
-        transition: "backdrop-filter 0.3s ease-in-out, mask-image 0.3s ease-in-out"
+        color: palette.ink,
+        textDecoration: "none",
+        fontFamily: fonts.display,
+        fontWeight: 700,
+        fontSize: 17,
+        letterSpacing: "-0.03em",
       }}
     >
-      <IconButton onClick={() => setIsOpen(true)}>
-        <MenuIcon sx={{ fontSize: { xs: "1.2rem", sm: "1.5rem" } }} />
-      </IconButton>
+      {profile.name}
+    </Box>
+  );
+}
+
+export function Header() {
+  const { pathname, hash } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 8 });
+
+  useEffect(() => setMenuOpen(false), [pathname, hash]);
+
+  return (
+    <Box
+      component="header"
+      sx={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1100,
+        bgcolor: scrolled ? "rgba(255, 255, 255, 0.86)" : "transparent",
+        backdropFilter: scrolled ? "saturate(180%) blur(14px)" : "none",
+        borderBottom: `1px solid ${scrolled ? palette.line : "transparent"}`,
+        transition: "background-color 200ms ease, border-color 200ms ease",
+      }}
+    >
+      <Container sx={{ height: { xs: 60, md: 68 }, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Brand />
+
+        <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 5 }}>
+          <Box component="nav" aria-label="Main" sx={{ display: "flex", gap: 3.5 }}>
+            {NAV.map((item) => (
+              <NavLink key={item.label} {...item} />
+            ))}
+          </Box>
+          <SocialLinks />
+        </Box>
+
+        <ButtonBase
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
+          sx={mergeSx(pillSx({ size: "sm", glyph: "none" }), { display: { md: "none" } })}
+        >
+          menu
+        </ButtonBase>
+      </Container>
+
       <Drawer
-        variant="temporary"
-        anchor="left"
-        open={isOpen}
-        onClose={() => setIsOpen(false)}
+        anchor="top"
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        slotProps={{ paper: { sx: { bgcolor: palette.accent, height: "100dvh", boxShadow: "none" } } }}
       >
-        {DrawerList}
+        <Container sx={{ height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Brand />
+          <ButtonBase onClick={() => setMenuOpen(false)} sx={pillSx({ size: "sm", glyph: "none" })}>
+            close
+          </ButtonBase>
+        </Container>
+        <Container sx={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", py: 5 }}>
+          <Box component="nav" aria-label="Main" sx={{ display: "grid", gap: 1.5 }}>
+            {NAV.map((item) => (
+              <NavLink key={item.label} {...item} big />
+            ))}
+          </Box>
+          <Box sx={{ display: "grid", gap: 2 }}>
+            <Typography variant="body2">{profile.email}</Typography>
+            <SocialLinks />
+          </Box>
+        </Container>
       </Drawer>
-      <Box
-        width="100vw"
-        display="flex"
-        sx={{
-          ml: { xs: 2, sm: 10 },
-          flexDirection: "row",
-          justifyContent: "center"
-        }}
-      >
-        <Link to={"/"} style={{ textDecoration: "none" }}>
-          <Typography fontWeight={600} fontSize={{ xs: 20, sm: 25 }}>
-            Yeonwoo
-          </Typography>
-        </Link>
-      </Box>
-      <Box
-        display="flex"
-        alignItems="center"
-        gap={{ xs: 1, sm: 2 }}
-        sx={{ mr: { xs: 2, sm: 5 } }}
-      >
-        <Link
-          to="https://github.com/yws0322"
-          style={{ textDecoration: "none", color: "#4D4D4D" }}
-        >
-          <GitHubIcon sx={{ fontSize: { xs: "1.2rem", sm: "1.5rem" } }} />
-        </Link>
-        <Link
-          to="mailto:yws0322@korea.ac.kr"
-          style={{ textDecoration: "none", color: "#4D4D4D" }}
-        >
-          <EmailIcon sx={{ fontSize: { xs: "1.2rem", sm: "1.5rem" } }} />
-        </Link>
-        <Link
-          to="https://www.linkedin.com/in/yeonwoo-seo-8950372bb"
-          style={{ textDecoration: "none", color: "#4D4D4D" }}
-        >
-          <LinkedInIcon sx={{ fontSize: { xs: "1.2rem", sm: "1.5rem" } }} />
-        </Link>
-      </Box>
     </Box>
   );
 }
