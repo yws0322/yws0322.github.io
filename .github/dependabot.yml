@@ -1,6 +1,7 @@
 # Dependabot opens at most one grouped pull request per week for npm packages
 # and one per month for GitHub Actions. The CI workflow builds every PR and
 # merges Dependabot's minor/patch updates automatically when the build passes.
+# Major version jumps are skipped; upgrade those by hand when you want them.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,6 +12,9 @@ updates:
       time: "09:00"
       timezone: Asia/Seoul
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       security:
         applies-to: security-updates

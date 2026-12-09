@@ -25,14 +25,17 @@ export const bio: ReactNode[] = [
     <TextLink href="https://bispl-website.github.io/">BISPL Lab</TextLink> at{" "}
     <TextLink href="https://gsai.kaist.ac.kr/">KAIST AI</TextLink>, which I
     joined in September 2026 after studying Computer Science and Engineering at Korea University.
-    My research focuses on multimodal models that generalize and are practical to use:
-    vision-language-action policies that reuse skills learned from demonstrations and stay light
-    enough to deploy, and representations that transfer across biomedical imaging tasks.
+    My research spans robot learning and biomedical imaging, connected by an interest in
+    representations that generalize beyond a single task. In robotics, I work on
+    vision-language-action policies, focusing on decomposing demonstrations into reusable actions
+    that can be recombined for new behaviors. In biomedical imaging, I've mainly worked on
+    multimodal prediction, combining medical images with clinical and molecular data to anticipate
+    outcomes such as cancer recurrence.
   </>,
   <>
     Before KAIST AI, I spent 2025–2026 as a research intern at the Wang Lab, University of Toronto,
-    advised by Dr. Jun Ma, working on 3D biomedical imaging and multimodal learning for medical
-    data.
+    advised by Dr. Jun Ma. There I worked on 3D biomedical imaging and multimodal learning for
+    medical data, and helped organize international medical imaging challenges.
   </>,
 ];
 
